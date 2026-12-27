@@ -1,0 +1,197 @@
+{
+  "schema": "aeclib.building/v0",
+  "units": "ft",
+  "metadata": {
+    "title": "Oregon Street DADU — 2 Bedroom Variation",
+    "description": "1-story wood-frame L-shaped DADU with monoslope core roof, lower flat expansion wing, and covered patio.",
+    "source": "pdf_vector",
+    "notes": "Core roof slopes from 10'-6\" low eave (East) to 13'-10\" high eave (West); expansion wing and patio sit at 9'-8\" eave."
+  },
+  "levels": [
+    { "id": "L1", "label": "Level 1", "elevation": 0.0 },
+    { "id": "ROOF_LOW", "label": "Low Roof / Wing Eave", "elevation": 9.67 },
+    { "id": "ROOF_CORE", "label": "Core Roof Low Eave", "elevation": 10.5 }
+  ],
+  "grids": {
+    "x": [
+      { "id": "A", "pos": 0.0 },
+      { "id": "B", "pos": 12.75 },
+      { "id": "C", "pos": 29.0 }
+    ],
+    "y": [
+      { "id": "1", "pos": 0.0 },
+      { "id": "2", "pos": 11.92 },
+      { "id": "3", "pos": 34.33 },
+      { "id": "4", "pos": 37.33 }
+    ]
+  },
+  "plates": [
+    {
+      "id": "roof_core",
+      "level_id": "ROOF_CORE",
+      "kind": "roof",
+      "polygon": [[12.75, 0.0], [29.0, 0.0], [29.0, 37.33], [12.75, 37.33]],
+      "span_dir": "x",
+      "load_group": "roof_main",
+      "dead_psf": 15.0,
+      "live_psf": 25.0,
+      "roof": {
+        "type": "monoslope",
+        "pitch_deg": 11.6,
+        "ridge_dir": "y",
+        "high_side": "-x",
+        "overhang": 1.5
+      }
+    },
+    {
+      "id": "roof_wing",
+      "level_id": "ROOF_LOW",
+      "kind": "roof",
+      "polygon": [[0.0, 11.92], [12.75, 11.92], [12.75, 34.33], [0.0, 34.33]],
+      "span_dir": "x",
+      "load_group": "roof_wing",
+      "dead_psf": 15.0,
+      "live_psf": 25.0,
+      "roof": {
+        "type": "flat",
+        "pitch_deg": 0.0,
+        "overhang": 1.5
+      }
+    },
+    {
+      "id": "patio_canopy",
+      "level_id": "ROOF_LOW",
+      "kind": "canopy",
+      "polygon": [[0.0, 0.0], [12.75, 0.0], [12.75, 11.92], [0.0, 11.92]],
+      "span_dir": "x",
+      "load_group": "roof_canopy",
+      "dead_psf": 10.0,
+      "live_psf": 25.0,
+      "roof": {
+        "type": "flat",
+        "pitch_deg": 0.0,
+        "overhang": 1.0
+      }
+    }
+  ],
+  "walls": [
+    {
+      "id": "W_A_wing",
+      "level_id": "L1",
+      "start": [0.0, 11.92],
+      "end": [0.0, 34.33],
+      "grid_ref": "A",
+      "role": "exterior",
+      "structural_role": "both",
+      "top_elevation": 9.67,
+      "dead_psf": 12.0
+    },
+    {
+      "id": "W_B_spine",
+      "level_id": "L1",
+      "start": [12.75, 0.0],
+      "end": [12.75, 37.33],
+      "grid_ref": "B",
+      "role": "interior",
+      "structural_role": "both",
+      "top_elevation": 13.83,
+      "dead_psf": 12.0
+    },
+    {
+      "id": "W_C_east",
+      "level_id": "L1",
+      "start": [29.0, 0.0],
+      "end": [29.0, 37.33],
+      "grid_ref": "C",
+      "role": "exterior",
+      "structural_role": "both",
+      "top_elevation": 10.5,
+      "dead_psf": 12.0
+    },
+    {
+      "id": "W_1_south",
+      "level_id": "L1",
+      "start": [12.75, 0.0],
+      "end": [29.0, 0.0],
+      "grid_ref": "1",
+      "role": "exterior",
+      "structural_role": "shear",
+      "dead_psf": 12.0
+    },
+    {
+      "id": "W_2_wing_south",
+      "level_id": "L1",
+      "start": [0.0, 11.92],
+      "end": [12.75, 11.92],
+      "grid_ref": "2",
+      "role": "exterior",
+      "structural_role": "shear",
+      "top_elevation": 9.67,
+      "dead_psf": 12.0
+    },
+    {
+      "id": "W_3_wing_north",
+      "level_id": "L1",
+      "start": [0.0, 34.33],
+      "end": [12.75, 34.33],
+      "grid_ref": "3",
+      "role": "exterior",
+      "structural_role": "shear",
+      "top_elevation": 9.67,
+      "dead_psf": 12.0
+    },
+    {
+      "id": "W_4_north",
+      "level_id": "L1",
+      "start": [12.75, 37.33],
+      "end": [29.0, 37.33],
+      "grid_ref": "4",
+      "role": "exterior",
+      "structural_role": "shear",
+      "dead_psf": 12.0
+    },
+    {
+      "id": "W_core_bath_n",
+      "level_id": "L1",
+      "start": [12.75, 27.55],
+      "end": [29.0, 27.55],
+      "role": "interior",
+      "structural_role": "partition",
+      "dead_psf": 8.0
+    }
+  ],
+  "beams": [
+    {
+      "id": "B_patio_west",
+      "level_id": "ROOF_LOW",
+      "start": [0.0, 0.0],
+      "end": [0.0, 11.92],
+      "grid_ref": "A",
+      "role": "gravity"
+    },
+    {
+      "id": "B_drag_grid2",
+      "level_id": "ROOF_LOW",
+      "start": [12.75, 11.92],
+      "end": [29.0, 11.92],
+      "grid_ref": "2",
+      "role": "collector"
+    }
+  ],
+  "columns": [
+    {
+      "id": "C_A1",
+      "level_id": "L1",
+      "pos": [0.0, 0.0],
+      "grid_ref": ["A", "1"],
+      "top_elevation": 9.67
+    },
+    {
+      "id": "C_A2",
+      "level_id": "L1",
+      "pos": [0.0, 11.92],
+      "grid_ref": ["A", "2"],
+      "top_elevation": 9.67
+    }
+  ]
+}

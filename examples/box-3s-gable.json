@@ -1,0 +1,87 @@
+{
+  "schema": "aeclib.building/v0",
+  "units": "ft",
+  "metadata": {
+    "title": "3-Story Wood Multifamily (60x40 Gable)",
+    "description": "Rectangular reference fixture matching lateral-viz's default mf-3s-gable preset.",
+    "source": "preset"
+  },
+  "levels": [
+    { "id": "L1", "label": "Level 1", "elevation": 0.0 },
+    { "id": "L2", "label": "Level 2", "elevation": 12.0 },
+    { "id": "L3", "label": "Level 3", "elevation": 22.0 },
+    { "id": "ROOF", "label": "Roof", "elevation": 32.0 }
+  ],
+  "grids": {
+    "x": [
+      { "id": "A", "pos": 0.0 },
+      { "id": "B", "pos": 30.0 },
+      { "id": "C", "pos": 60.0 }
+    ],
+    "y": [
+      { "id": "1", "pos": 0.0 },
+      { "id": "2", "pos": 20.0 },
+      { "id": "3", "pos": 40.0 }
+    ]
+  },
+  "plates": [
+    {
+      "id": "floor_L2",
+      "level_id": "L2",
+      "kind": "floor",
+      "polygon": [[0.0, 0.0], [60.0, 0.0], [60.0, 40.0], [0.0, 40.0]],
+      "span_dir": "y",
+      "load_group": "floor_typical",
+      "dead_psf": 25.0,
+      "live_psf": 40.0
+    },
+    {
+      "id": "floor_L3",
+      "level_id": "L3",
+      "kind": "floor",
+      "polygon": [[0.0, 0.0], [60.0, 0.0], [60.0, 40.0], [0.0, 40.0]],
+      "span_dir": "y",
+      "load_group": "floor_typical",
+      "dead_psf": 25.0,
+      "live_psf": 40.0
+    },
+    {
+      "id": "roof_main",
+      "level_id": "ROOF",
+      "kind": "roof",
+      "polygon": [[0.0, 0.0], [60.0, 0.0], [60.0, 40.0], [0.0, 40.0]],
+      "span_dir": "y",
+      "load_group": "roof_typical",
+      "dead_psf": 15.0,
+      "live_psf": 20.0,
+      "roof": {
+        "type": "gable",
+        "pitch_deg": 20.0,
+        "ridge_dir": "x",
+        "overhang": 2.0,
+        "parapet": 0.0
+      }
+    }
+  ],
+  "walls": [
+    { "id": "W_L1_S", "level_id": "L1", "start": [0.0, 0.0], "end": [60.0, 0.0], "grid_ref": "1", "role": "exterior", "structural_role": "both", "dead_psf": 15.0 },
+    { "id": "W_L1_N", "level_id": "L1", "start": [0.0, 40.0], "end": [60.0, 40.0], "grid_ref": "3", "role": "exterior", "structural_role": "both", "dead_psf": 15.0 },
+    { "id": "W_L1_W", "level_id": "L1", "start": [0.0, 0.0], "end": [0.0, 40.0], "grid_ref": "A", "role": "exterior", "structural_role": "shear", "dead_psf": 15.0 },
+    { "id": "W_L1_E", "level_id": "L1", "start": [60.0, 0.0], "end": [60.0, 40.0], "grid_ref": "C", "role": "exterior", "structural_role": "shear", "dead_psf": 15.0 },
+    { "id": "W_L1_C", "level_id": "L1", "start": [0.0, 20.0], "end": [60.0, 20.0], "grid_ref": "2", "role": "interior", "structural_role": "bearing", "dead_psf": 10.0 },
+
+    { "id": "W_L2_S", "level_id": "L2", "start": [0.0, 0.0], "end": [60.0, 0.0], "grid_ref": "1", "role": "exterior", "structural_role": "both", "dead_psf": 15.0 },
+    { "id": "W_L2_N", "level_id": "L2", "start": [0.0, 40.0], "end": [60.0, 40.0], "grid_ref": "3", "role": "exterior", "structural_role": "both", "dead_psf": 15.0 },
+    { "id": "W_L2_W", "level_id": "L2", "start": [0.0, 0.0], "end": [0.0, 40.0], "grid_ref": "A", "role": "exterior", "structural_role": "shear", "dead_psf": 15.0 },
+    { "id": "W_L2_E", "level_id": "L2", "start": [60.0, 0.0], "end": [60.0, 40.0], "grid_ref": "C", "role": "exterior", "structural_role": "shear", "dead_psf": 15.0 },
+    { "id": "W_L2_C", "level_id": "L2", "start": [0.0, 20.0], "end": [60.0, 20.0], "grid_ref": "2", "role": "interior", "structural_role": "bearing", "dead_psf": 10.0 },
+
+    { "id": "W_L3_S", "level_id": "L3", "start": [0.0, 0.0], "end": [60.0, 0.0], "grid_ref": "1", "role": "exterior", "structural_role": "both", "dead_psf": 15.0 },
+    { "id": "W_L3_N", "level_id": "L3", "start": [0.0, 40.0], "end": [60.0, 40.0], "grid_ref": "3", "role": "exterior", "structural_role": "both", "dead_psf": 15.0 },
+    { "id": "W_L3_W", "level_id": "L3", "start": [0.0, 0.0], "end": [0.0, 40.0], "grid_ref": "A", "role": "exterior", "structural_role": "shear", "dead_psf": 15.0 },
+    { "id": "W_L3_E", "level_id": "L3", "start": [60.0, 0.0], "end": [60.0, 40.0], "grid_ref": "C", "role": "exterior", "structural_role": "shear", "dead_psf": 15.0 },
+    { "id": "W_L3_C", "level_id": "L3", "start": [0.0, 20.0], "end": [60.0, 20.0], "grid_ref": "2", "role": "interior", "structural_role": "bearing", "dead_psf": 10.0 }
+  ],
+  "beams": [],
+  "columns": []
+}

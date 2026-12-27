@@ -1,0 +1,606 @@
+{
+  "$ref": "#/definitions/BuildingModel",
+  "definitions": {
+    "Point2D": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "description": "2D plan coordinate [x, y] in decimal feet (+X East, +Y North)."
+    },
+    "SourceKind": {
+      "type": "string",
+      "enum": [
+        "pdf_vector",
+        "screenshot",
+        "ifc",
+        "manual",
+        "preset"
+      ],
+      "description": "Origin of the extracted or authored building geometry."
+    },
+    "Metadata": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Human-readable project or building title."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional summary of the building model."
+        },
+        "source": {
+          "$ref": "#/definitions/SourceKind",
+          "description": "How this geometry model was produced."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Optional engineering or modeling notes."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Optional descriptive metadata for the building model."
+    },
+    "Level": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable unique level identifier (e.g. \"L1\", \"L2\", \"ROOF\")."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Display label (e.g. \"Level 1\", \"Roof\")."
+        },
+        "elevation": {
+          "type": "number",
+          "description": "Vertical datum elevation in decimal feet (typically 0.0 at base floor / top of foundation)."
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "elevation"
+      ],
+      "additionalProperties": false,
+      "description": "Vertical story/plate elevation datum."
+    },
+    "GridLine": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Gridline label/ID (e.g. \"A\", \"B\", \"1\", \"2\")."
+        },
+        "pos": {
+          "type": "number",
+          "description": "Coordinate along the perpendicular axis in decimal feet."
+        }
+      },
+      "required": [
+        "id",
+        "pos"
+      ],
+      "additionalProperties": false,
+      "description": "Single reference gridline."
+    },
+    "Grids": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GridLine"
+          },
+          "description": "Vertical gridlines positioned along the X axis (e.g. A, B, C)."
+        },
+        "y": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GridLine"
+          },
+          "description": "Horizontal gridlines positioned along the Y axis (e.g. 1, 2, 3)."
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false,
+      "description": "Orthogonal reference grid system."
+    },
+    "RoofType": {
+      "type": "string",
+      "enum": [
+        "flat",
+        "monoslope",
+        "gable",
+        "hip"
+      ],
+      "description": "Roof geometry type used for 3D extrusion, envelope area, and ASCE 7 wind calculations."
+    },
+    "AxisDirection": {
+      "type": "string",
+      "enum": [
+        "x",
+        "y"
+      ],
+      "description": "Primary plan axis (\"x\" = East-West, \"y\" = North-South)."
+    },
+    "CardinalSide": {
+      "type": "string",
+      "enum": [
+        "+x",
+        "-x",
+        "+y",
+        "-y"
+      ],
+      "description": "Plan side direction (+x East, -x West, +y North, -y South)."
+    },
+    "RoofSurface": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/definitions/RoofType"
+        },
+        "pitch_deg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60,
+          "description": "Roof slope angle in degrees (0 for flat)."
+        },
+        "ridge_dir": {
+          "$ref": "#/definitions/AxisDirection",
+          "description": "Axis along which the ridge (gable/hip) or constant-height eave (monoslope) runs."
+        },
+        "high_side": {
+          "$ref": "#/definitions/CardinalSide",
+          "description": "High eave side for monoslope roofs (e.g. \"+y\" if roof slopes up toward North)."
+        },
+        "overhang": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 12,
+          "description": "Horizontal eave overhang in decimal feet."
+        },
+        "parapet": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 12,
+          "description": "Parapet height above flat roof eave in decimal feet."
+        }
+      },
+      "required": [
+        "type",
+        "pitch_deg"
+      ],
+      "additionalProperties": false,
+      "description": "3D roof surface parameters anchored to the plate elevation."
+    },
+    "PlateKind": {
+      "type": "string",
+      "enum": [
+        "floor",
+        "roof",
+        "canopy"
+      ],
+      "description": "Building plate / diaphragm category."
+    },
+    "Plate": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable unique plate identifier (e.g. \"roof_core\", \"floor_L1\")."
+        },
+        "level_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Reference to levels[].id giving the base/eave elevation of this plate."
+        },
+        "kind": {
+          "$ref": "#/definitions/PlateKind"
+        },
+        "polygon": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Point2D"
+          },
+          "minItems": 3,
+          "description": "Closed counter-clockwise plan footprint polygon [[x, y], ...] in decimal feet."
+        },
+        "openings": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/Point2D"
+            },
+            "minItems": 3
+          },
+          "description": "Optional interior cutout polygons (stairwells, skylights, atriums) in decimal feet."
+        },
+        "span_dir": {
+          "$ref": "#/definitions/AxisDirection",
+          "description": "Primary one-way joist/rafter framing span direction (\"x\" or \"y\") for gravity tributary width."
+        },
+        "load_group": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional key binding this plate to a load/assembly definition in external criteria."
+        },
+        "dead_psf": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500,
+          "description": "Optional dead load override in psf."
+        },
+        "live_psf": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500,
+          "description": "Optional live load override in psf."
+        },
+        "roof": {
+          "$ref": "#/definitions/RoofSurface",
+          "description": "3D roof surface geometry (for kind=\"roof\" or \"canopy\")."
+        }
+      },
+      "required": [
+        "id",
+        "level_id",
+        "kind",
+        "polygon"
+      ],
+      "additionalProperties": false,
+      "description": "Floor, roof, or canopy horizontal plate."
+    },
+    "WallRole": {
+      "type": "string",
+      "enum": [
+        "exterior",
+        "interior"
+      ],
+      "description": "Architectural enclosure role (maps to IFC IsExternal)."
+    },
+    "WallStructuralRole": {
+      "type": "string",
+      "enum": [
+        "bearing",
+        "shear",
+        "both",
+        "partition"
+      ],
+      "description": "Structural load-path role (bearing for gravity, shear for lateral, both, or non-structural partition)."
+    },
+    "WallOpeningKind": {
+      "type": "string",
+      "enum": [
+        "door",
+        "window",
+        "opening"
+      ],
+      "description": "Opening category interrupting a wall line."
+    },
+    "WallOpening": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Distance in decimal feet from wall start to opening start."
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": true,
+          "minimum": 0,
+          "description": "Opening width in decimal feet."
+        },
+        "kind": {
+          "$ref": "#/definitions/WallOpeningKind"
+        }
+      },
+      "required": [
+        "offset",
+        "width",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "description": "Optional opening along a wall line (for shear wall segment lengths, headers, or envelope glazing)."
+    },
+    "Wall": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable unique wall identifier (e.g. \"W_A1\")."
+        },
+        "level_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Base story level_id from which this wall rises."
+        },
+        "start": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": [
+            {
+              "$ref": "#/definitions/Point2D/items/0"
+            },
+            {
+              "$ref": "#/definitions/Point2D/items/1"
+            }
+          ],
+          "description": "Wall centerline start coordinate [x1, y1] in decimal feet."
+        },
+        "end": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": [
+            {
+              "$ref": "#/definitions/Point2D/items/0"
+            },
+            {
+              "$ref": "#/definitions/Point2D/items/1"
+            }
+          ],
+          "description": "Wall centerline end coordinate [x2, y2] in decimal feet."
+        },
+        "grid_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional gridline ID if wall lies on a grid (e.g. \"A\")."
+        },
+        "role": {
+          "$ref": "#/definitions/WallRole"
+        },
+        "structural_role": {
+          "$ref": "#/definitions/WallStructuralRole",
+          "description": "Optional structural role for gravity and lateral analysis."
+        },
+        "top_elevation": {
+          "type": "number",
+          "description": "Optional top elevation override in ft (defaults to next level above or roof plane)."
+        },
+        "dead_psf": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 300,
+          "description": "Optional wall self-weight override in psf."
+        },
+        "openings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/WallOpening"
+          },
+          "description": "Optional list of openings interrupting this wall."
+        }
+      },
+      "required": [
+        "id",
+        "level_id",
+        "start",
+        "end",
+        "role"
+      ],
+      "additionalProperties": false,
+      "description": "Wall segment anchored to a story level."
+    },
+    "BeamRole": {
+      "type": "string",
+      "enum": [
+        "gravity",
+        "collector",
+        "both"
+      ],
+      "description": "Structural function of a horizontal beam/girder/header/drag-strut."
+    },
+    "Beam": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable unique beam identifier (e.g. \"B_patio_w\")."
+        },
+        "level_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Framing level_id at which this beam sits (e.g. \"L2\" or \"ROOF\")."
+        },
+        "start": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": [
+            {
+              "$ref": "#/definitions/Point2D/items/0"
+            },
+            {
+              "$ref": "#/definitions/Point2D/items/1"
+            }
+          ],
+          "description": "Beam start coordinate [x1, y1] in decimal feet."
+        },
+        "end": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": [
+            {
+              "$ref": "#/definitions/Point2D/items/0"
+            },
+            {
+              "$ref": "#/definitions/Point2D/items/1"
+            }
+          ],
+          "description": "Beam end coordinate [x2, y2] in decimal feet."
+        },
+        "grid_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional gridline ID along which this beam runs."
+        },
+        "role": {
+          "$ref": "#/definitions/BeamRole",
+          "description": "Gravity girder, lateral collector/drag strut, or both."
+        }
+      },
+      "required": [
+        "id",
+        "level_id",
+        "start",
+        "end"
+      ],
+      "additionalProperties": false,
+      "description": "Horizontal framing beam, girder, header, or collector."
+    },
+    "Column": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable unique column/post identifier (e.g. \"C1\")."
+        },
+        "level_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Base story level_id from which this column rises."
+        },
+        "pos": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": [
+            {
+              "$ref": "#/definitions/Point2D/items/0"
+            },
+            {
+              "$ref": "#/definitions/Point2D/items/1"
+            }
+          ],
+          "description": "Column centerline coordinate [x, y] in decimal feet."
+        },
+        "grid_ref": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ],
+          "description": "Optional [x_grid_id, y_grid_id] grid intersection reference (e.g. [\"A\", \"1\"])."
+        },
+        "top_elevation": {
+          "type": "number",
+          "description": "Optional top elevation override in ft (defaults to next level above or roof plane)."
+        }
+      },
+      "required": [
+        "id",
+        "level_id",
+        "pos"
+      ],
+      "additionalProperties": false,
+      "description": "Vertical column or post."
+    },
+    "BuildingModel": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "aeclib.building/v0",
+          "description": "Schema version identifier."
+        },
+        "units": {
+          "type": "string",
+          "const": "ft",
+          "description": "Canonical length unit (decimal feet)."
+        },
+        "metadata": {
+          "$ref": "#/definitions/Metadata",
+          "description": "Optional descriptive metadata for the building model."
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Level"
+          },
+          "minItems": 1,
+          "description": "Vertical story/plate datums ordered bottom to top."
+        },
+        "grids": {
+          "$ref": "#/definitions/Grids"
+        },
+        "plates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Plate"
+          },
+          "description": "Floor, roof, and canopy horizontal plates."
+        },
+        "walls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Wall"
+          },
+          "description": "Exterior and interior wall lines."
+        },
+        "beams": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Beam"
+          },
+          "description": "Horizontal beams, girders, headers, and collectors."
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Column"
+          },
+          "description": "Vertical columns and posts."
+        }
+      },
+      "required": [
+        "schema",
+        "units",
+        "levels",
+        "grids",
+        "plates",
+        "walls",
+        "beams",
+        "columns"
+      ],
+      "additionalProperties": false,
+      "description": "Minimal 3D building geometry model shared across aeclib, lateral-viz, skill-modules, dac, and other AEC tools."
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2019-09/schema#",
+  "$id": "https://aeclib.org/schemas/building/v0.json",
+  "title": "BuildingModel"
+}
