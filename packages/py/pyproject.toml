@@ -9,7 +9,7 @@ authors = [
   { name = "Nguyen Ngo", email = "nguyen@aeclib.com" },
 ]
 description = "Zero-dependency Python dataclasses and validators for open aeclib AEC schemas."
-readme = "../../README.md"
+readme = "README.md"
 requires-python = ">=3.9"
 license = "Apache-2.0"
 dependencies = []
